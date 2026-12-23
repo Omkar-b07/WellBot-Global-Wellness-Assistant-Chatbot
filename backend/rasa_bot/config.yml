@@ -1,0 +1,37 @@
+version: "3.1"
+
+language: xx   # multilingual support for English + Hindi
+
+pipeline:
+- name: WhitespaceTokenizer
+
+- name: RegexFeaturizer
+  use_lookup_tables: true
+
+- name: LexicalSyntacticFeaturizer
+
+- name: CountVectorsFeaturizer
+  analyzer: "word"
+
+- name: CountVectorsFeaturizer
+  analyzer: "char_wb"
+  min_ngram: 1
+  max_ngram: 4
+
+- name: DIETClassifier
+  epochs: 65
+  random_seed: 42
+  transformer_size: 64
+  constrain_similarities: true
+  batch_size: [32, 128]
+  entity_recognition: true
+
+- name: EntitySynonymMapper
+
+- name: FallbackClassifier
+  threshold: 0.3
+  ambiguity_threshold: 0.1
+
+policies:
+- name: RulePolicy
+assistant_id: wellbot-portfolio

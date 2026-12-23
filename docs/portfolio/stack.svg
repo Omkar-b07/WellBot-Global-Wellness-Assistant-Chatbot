@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="394" height="26" viewBox="0 0 394 26" role="img" aria-labelledby="title">
+  <title id="title">Python 3.13 for Flask, Rasa 3.6, React 19 and SQLite</title>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="12" font-weight="600" text-anchor="middle">
+    <rect width="142" height="26" rx="6" fill="#234a60"/>
+    <text x="71" y="17">Flask · Python 3.13</text>
+    <rect x="148" width="80" height="26" rx="6" fill="#55436e"/>
+    <text x="188" y="17">Rasa 3.6</text>
+    <rect x="234" width="84" height="26" rx="6" fill="#145a64"/>
+    <text x="276" y="17">React 19</text>
+    <rect x="324" width="70" height="26" rx="6" fill="#34594b"/>
+    <text x="359" y="17">SQLite</text>
+  </g>
+</svg>

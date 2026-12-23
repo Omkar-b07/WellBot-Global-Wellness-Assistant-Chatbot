@@ -1,0 +1,17 @@
+name: wellbot-portfolio
+services:
+  demo:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile.demo
+    ports: ["127.0.0.1:${WELLBOT_DEMO_PORT:-5050}:8080"]
+    user: "1001:1001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp:mode=1777]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 4s
+      retries: 6

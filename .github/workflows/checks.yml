@@ -1,0 +1,81 @@
+name: WellBot portfolio checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      APP_ENV: development
+      WELLBOT_PREVIEW: "0"
+      WELLBOT_SEMANTIC: "0"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install browser assets for legacy offline checks
+        run: |
+          docker run --rm -v "$PWD/frontend:/ui" -w /ui node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 npm ci --no-audit --no-fund --ignore-scripts
+      - name: Validate migrations, privacy and backend on isolated fixtures
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo -e APP_ENV -e WELLBOT_PREVIEW -e WELLBOT_SEMANTIC \
+            python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3 sh -ec '
+              python -m pip install --disable-pip-version-check -q -r backend/web_api/requirements-dev.txt
+              python ops/test_public.py
+            '
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container: node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/*.test.js
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run build:demo
+      - run: test -s dist-demo/NOTICES.txt
+
+  rasa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate dialogue rules and synthetic examples offline
+        run: |
+          docker run --rm --network none --user 1001:1001 \
+            -e RASA_TELEMETRY_ENABLED=false -e HOME=/tmp -e MPLBACKEND=Agg \
+            -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 \
+            -v "$PWD/backend/rasa_bot:/app:ro" -v "$PWD/fixtures:/samples:ro" rasa/rasa:3.6.2-full@sha256:c4712126a48ded67a12d6ab0af8e118377876c04d9deb76cf92ab2803baebbb7 data validate --data data /samples
+
+  containers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate manifests and build locally
+        run: |
+          docker compose config --quiet
+          docker compose -f compose.demo.yml config --quiet
+      - name: Run isolated recorded demo without a model
+        run: |
+          docker compose -f compose.demo.yml up --build -d --wait --wait-timeout 90
+          curl --fail --silent http://127.0.0.1:5050/ | grep -q 'id="conversation"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:5050/chat)" = 403
+      - if: always()
+        run: docker compose -f compose.demo.yml down

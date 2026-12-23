@@ -1,0 +1,31 @@
+version: "3.1"
+
+stories:
+- story: English greeting and wellness
+  steps:
+    - intent: greet
+    - action: action_query_knowledge_base
+    - intent: ask_wellness_tip
+    - action: action_query_knowledge_base
+    - intent: goodbye
+    - action: action_query_knowledge_base
+- story: Clarification and follow-up
+  steps:
+    - intent: ask_first_aid
+    - action: action_query_knowledge_base
+    - intent: inform
+    - action: action_query_knowledge_base
+    - intent: ask_prevention
+    - action: action_query_knowledge_base
+- story: Unknown or ambiguous topic
+  steps:
+    - intent: out_of_scope
+    - action: action_query_knowledge_base
+    - intent: nlu_fallback
+    - action: action_query_knowledge_base
+    - intent: general_query
+    - action: action_query_knowledge_base
+- story: Symptom question
+  steps:
+    - intent: ask_symptom
+    - action: action_query_knowledge_base

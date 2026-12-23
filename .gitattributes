@@ -1,0 +1,9 @@
+# Preserve checksums for the frozen questions and their accompanying action files.
+evaluation/data/*.txt text eol=lf
+evaluation/baseline/actions/*.py text eol=lf
+backend/rasa_bot/actions/*.py text eol=lf
+backend/rasa_bot/actions/aliases.json text eol=lf
+backend/web_api/health_knowledge.csv text eol=crlf
+
+evaluation/phase3/*.txt text eol=lf
+evaluation/phase3/phase2/actions/* text eol=lf

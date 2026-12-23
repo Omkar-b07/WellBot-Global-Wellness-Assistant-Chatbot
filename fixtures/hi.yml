@@ -1,0 +1,32 @@
+version: "3.1"
+nlu:
+- intent: greet
+  examples: |
+    - नमस्ते डेमो सहायक
+    - नमस्कार परीक्षण
+- intent: goodbye
+  examples: |
+    - यह उदाहरण समाप्त करें
+    - नमस्ते फिर मिलेंगे
+
+- intent: ask_symptom
+  examples: |
+    - [फ्लू](condition) के लक्षण का नमूना दिखाएँ
+- intent: ask_first_aid
+  examples: |
+    - [कट](condition) का प्राथमिक उपचार उदाहरण
+- intent: ask_prevention
+  examples: |
+    - [सर्दी](condition) से बचाव का उदाहरण
+- intent: ask_wellness_tip
+  examples: |
+    - [नींद](condition) का उदाहरण दिखाइए
+- intent: general_query
+  examples: |
+    - नमूना श्रेणियाँ समझाएँ
+- intent: inform
+  examples: |
+    - उदाहरण [फ्लू](condition) है
+- intent: out_of_scope
+  examples: |
+    - काल्पनिक ट्रेन की समय सारणी दिखाएँ

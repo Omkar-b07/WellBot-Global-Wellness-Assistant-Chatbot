@@ -1,0 +1,146 @@
+# Local, loopback-only HTTP. The default network has no external gateway.
+x-sandbox: &sandbox
+  user: "1001:1001"
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  tmpfs: [/tmp:mode=1777]
+  init: true
+  logging:
+    driver: local
+    options:
+      max-size: "2m"
+      max-file: "2"
+
+x-offline: &offline
+  RASA_TELEMETRY_ENABLED: "false"
+  HF_HUB_OFFLINE: "1"
+  HF_HUB_DISABLE_TELEMETRY: "1"
+  TRANSFORMERS_OFFLINE: "1"
+  DO_NOT_TRACK: "1"
+  SENTRY_DSN: ""
+  PYTHONDONTWRITEBYTECODE: "1"
+  NO_PROXY: "*"
+  MPLBACKEND: Agg
+  HOME: /tmp
+  WELLBOT_PREVIEW: "0"
+
+x-web: &web
+  <<: *sandbox
+  build:
+    context: .
+    dockerfile: backend/web_api/Dockerfile
+    target: web
+  environment:
+    APP_ENV: local
+    WELLBOT_INTERNAL_COMPOSE: "1"
+    WELLBOT_KEY_DIR: /keys
+    DATABASE_URL: sqlite:////data/project.db
+    ACTION_HEALTH_URL: http://action_server:5055/health
+    RASA_API_URL: http://rasa:5005/webhooks/rest/webhook
+    WELLBOT_PREVIEW: "0"
+    NO_PROXY: "*"
+
+services:
+  migrate:
+    <<: *web
+    network_mode: none
+    volumes: ["db_data_v5:/data", "app_keys:/keys"]
+    command: ["python", "bootstrap.py"]
+
+  action_server:
+    <<: *sandbox
+    build:
+      context: ./backend/rasa_bot
+      target: actions
+    environment:
+      <<: *offline
+      APP_ENV: production
+      WELLBOT_DB_PATH: /data/project.db
+      WELLBOT_SEMANTIC: ${WELLBOT_SEMANTIC:-0}
+    volumes: ["db_data_v5:/data:ro"]
+    tmpfs: [/tmp:mode=1777, "/app/models:uid=1001,gid=1001,mode=0700"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5055/health',timeout=2)"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 20s
+
+  rasa:
+    <<: *sandbox
+    build:
+      context: ./backend/rasa_bot
+      target: nlp
+    environment:
+      <<: *offline
+      WELLBOT_MEASURE_STARTUP: ${WELLBOT_MEASURE_STARTUP:-0}
+      TF_NUM_INTEROP_THREADS: "1"
+      TF_NUM_INTRAOP_THREADS: "2"
+      OMP_NUM_THREADS: "2"
+      TF_CPP_MIN_LOG_LEVEL: "2"
+    volumes:
+      - type: bind
+        source: ./backend/rasa_bot/models/wellbot-v3.tar.gz
+        target: /model/wellbot-v3.tar.gz
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      action_server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5005/webhooks/rest/',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+
+  flask_app:
+    <<: *web
+    networks:
+      default:
+        aliases: [wellbot-web]
+    volumes: ["db_data_v5:/data", "app_keys:/keys:ro"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rasa:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5000/ready',timeout=5)"]
+      interval: 10s
+      timeout: 7s
+      retries: 5
+      start_period: 140s
+
+  gateway:
+    image: nginx:1.28-alpine@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236
+    user: "1001:1001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp:mode=1777]
+    entrypoint: ["nginx", "-c", "/etc/nginx/wellbot.conf", "-g", "daemon off;"]
+    volumes: ["./ops/nginx.conf:/etc/nginx/wellbot.conf:ro"]
+    networks: [entry, default]
+    ports: ["127.0.0.1:${WELLBOT_PORT:-8088}:8080"]
+    depends_on:
+      flask_app:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+networks:
+  entry: {}
+  default:
+    internal: true
+volumes:
+  db_data_v5:
+  app_keys:

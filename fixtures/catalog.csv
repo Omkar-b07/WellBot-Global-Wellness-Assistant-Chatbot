@@ -1,0 +1,9 @@
+intent,entity,response_en,response_hi
+ask_symptom,flu,Test record only,केवल परीक्षण
+ask_prevention,cold,Test record only,केवल परीक्षण
+ask_prevention,flu,Test record only,केवल परीक्षण
+ask_prevention,diarrhea,Test record only,केवल परीक्षण
+ask_wellness_tip,sleep,Test record only,केवल परीक्षण
+ask_first_aid,bee sting,Test record only,केवल परीक्षण
+ask_first_aid,minor burn,Test record only,केवल परीक्षण
+ask_first_aid,cut,Test record only,केवल परीक्षण

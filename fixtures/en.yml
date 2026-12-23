@@ -1,0 +1,32 @@
+version: "3.1"
+nlu:
+- intent: greet
+  examples: |
+    - Hello from this test
+    - Hello demo assistant
+- intent: goodbye
+  examples: |
+    - Goodbye test assistant
+    - End this example
+
+- intent: ask_symptom
+  examples: |
+    - show a sample symptom question about [flu](condition)
+- intent: ask_first_aid
+  examples: |
+    - show the first aid example for a [cut](condition)
+- intent: ask_prevention
+  examples: |
+    - demonstrate the prevention category for [cold](condition)
+- intent: ask_wellness_tip
+  examples: |
+    - select a [sleep](condition) demonstration
+- intent: general_query
+  examples: |
+    - explain the sample categories
+- intent: inform
+  examples: |
+    - the example is [flu](condition)
+- intent: out_of_scope
+  examples: |
+    - display a fictional train schedule

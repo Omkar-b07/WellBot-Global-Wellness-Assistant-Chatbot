@@ -1,0 +1,52 @@
+version: "3.1"
+
+rules:
+- rule: Respond to greet in the requested language
+  steps:
+    - intent: greet
+    - action: action_query_knowledge_base
+
+- rule: Respond to goodbye in the requested language
+  steps:
+    - intent: goodbye
+    - action: action_query_knowledge_base
+
+- rule: Respond to ask_symptom in the requested language
+  steps:
+    - intent: ask_symptom
+    - action: action_query_knowledge_base
+
+- rule: Respond to ask_first_aid in the requested language
+  steps:
+    - intent: ask_first_aid
+    - action: action_query_knowledge_base
+
+- rule: Respond to ask_wellness_tip in the requested language
+  steps:
+    - intent: ask_wellness_tip
+    - action: action_query_knowledge_base
+
+- rule: Respond to inform in the requested language
+  steps:
+    - intent: inform
+    - action: action_query_knowledge_base
+
+- rule: Respond to general_query in the requested language
+  steps:
+    - intent: general_query
+    - action: action_query_knowledge_base
+
+- rule: Respond to ask_prevention in the requested language
+  steps:
+    - intent: ask_prevention
+    - action: action_query_knowledge_base
+
+- rule: Respond to out_of_scope in the requested language
+  steps:
+    - intent: out_of_scope
+    - action: action_query_knowledge_base
+
+- rule: Respond to nlu_fallback in the requested language
+  steps:
+    - intent: nlu_fallback
+    - action: action_query_knowledge_base

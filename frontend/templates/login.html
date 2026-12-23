@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in · WellBot : Global Wellness Assistant Chatbot · V2.0</title>
+    <meta name="description" content="Privacy-Focused Multilingual Wellness Assistant">
+    <!-- Add Google Font -->
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+
+    <div class="auth-page-wrapper">
+        <!-- 1. Branding Column -->
+        <div class="auth-brand-column">
+            <div class="brand-content">
+                <!-- SVG logo -->
+                <h2>WellBot <small>V2.0</small></h2>
+                <p>Your AI-powered health assistant. Here to help.</p>
+            </div>
+        </div>
+
+        <!-- 2. Form Column -->
+        <div class="auth-form-column">
+            <div class="container">
+                <h1>Welcome Back!</h1>
+                <p class="subtitle">Please log in to your account.</p>
+                <form id="loginForm">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required placeholder="visitor@example.invalid">
+
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required placeholder="••••••••">
+
+                    <button type="submit">Login</button>
+                </form>
+                <p id="errorMessage" class="error"></p>
+                <p class="auth-switch">Don't have an account? <a href="{{ url_for('register_page') }}">Sign Up</a></p>
+
+                <!-- ADMIN LINK -->
+                <p class="admin-link">
+                    <a href="{{ url_for('admin_login') }}">Admin Login</a>
+                </p>
+                <!-- END ADMIN LINK -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

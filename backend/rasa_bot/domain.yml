@@ -1,0 +1,22 @@
+version: "3.1"
+
+intents:
+  - greet
+  - goodbye
+  - ask_symptom
+  - ask_first_aid
+  - ask_wellness_tip
+  - inform
+  - general_query
+  - ask_prevention
+  - out_of_scope
+  - nlu_fallback
+
+entities:
+  - condition
+  - severity
+  - duration
+  - location
+
+actions:
+  - action_query_knowledge_base

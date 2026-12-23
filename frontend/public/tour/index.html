@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>WellBot : Global Wellness Assistant Chatbot · V2.0 · Engineering tour</title>
+<meta name="description" content="Privacy-Focused Multilingual Wellness Assistant · Recorded local inference">
+<link rel="icon" href="leaf.svg"><link rel="stylesheet" href="tour.css">
+<script defer src="traces.js"></script><script defer src="tour.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#conversation">Skip to replay</a>
+<header><div class="wrap">
+<a class="brand" href="#top"><img src="leaf.svg" width="34" height="34" alt="">WellBot</a>
+<nav aria-label="Tour"><a href="#conversation">Replay</a><a href="#system">Architecture</a><a href="#results">Results</a><a href="#review">Review</a></nav>
+<button id="theme" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 019 4a9 9 0 1011 11Z"/></svg></button>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+<div class="eyebrow">Engineering tour &nbsp; / &nbsp; V2.0</div>
+<h1>WellBot : Global Wellness Assistant Chatbot</h1>
+<strong class="subtitle">Privacy-Focused Multilingual Wellness Assistant</strong>
+<p>See how a locally trained Rasa model and a dialogue engine track a wellness question across turns.</p>
+</div></section>
+<section class="wrap" id="conversation">
+<div class="headline"><h2>Conversation replay</h2><div id="languages" role="group" aria-label="Choose a recording"></div></div>
+<p class="sub">Recorded local inference · Synthetic prompts · No live AI or medical advice</p>
+<div class="stage">
+<div class="dialog">
+<div id="loading" role="status">Loading the local recording… If it stays here, reopen the complete folder with JavaScript enabled.</div>
+<div id="sequence" aria-live="polite" aria-atomic="true"></div>
+<div class="controls" hidden><button id="back">Previous</button><span id="position"></span><button class="primary" id="next">Next turn →</button></div>
+</div>
+<aside aria-label="Recorded processing details"><div class="eyebrow">Inside this turn</div>
+<dl id="trace"></dl>
+<p class="note">Confidence describes the raw intent prediction. The final category can differ after context checks.</p></aside>
+</div>
+<p class="note">The preview matched unreviewed entries. Replies are omitted. The status text illustrates the normal approval rule.</p>
+</section>
+<section class="wrap band" id="system">
+<div class="eyebrow">01 &nbsp; / &nbsp; Architecture</div><h2>What happens on the local stack?</h2>
+<ol class="flow">
+<li><b>React → Flask</b>Sign-in, CSRF checks and a thread key separate each conversation.</li>
+<li><b>Rasa V3</b>A custom-trained DIET classifier predicts the intent and extracts condition spans.</li>
+<li><b>Python actions</b>Local aliases and the last eligible turn resolve references. Ambiguity can trigger a question.</li>
+<li><b>SQLite → reply</b>An exact topic and category select a row. Normal mode checks approval and review validity.</li>
+</ol>
+<details><summary>Where do messages go?</summary><p>Live inference runs on the host. The private tracker retains limited state for up to five idle minutes. Saving history requires opt-in. Account details and operational metadata can persist. Optional local semantic search was off for these recordings. This standalone page has no chat endpoint, analytics or model downloads.</p></details>
+</section>
+<section class="wrap band" id="results">
+<div class="eyebrow">02 &nbsp; / &nbsp; Local Docker evaluation</div>
+<h2>How often did it work?</h2>
+<div id="metrics">
+<div class="metric"><b>107 / 120</b>Follow-ups · previously 103</div>
+<div class="metric"><b>38 / 45</b>Category switches · previously 34</div>
+<div class="metric"><b>31 / 40</b>Complete dialogues · previously 28</div>
+<div class="metric"><b>57 / 60</b>Fresh turns · 17 of 20 complete dialogues</div>
+</div>
+<p>The first three measures overlap on the same 40 four-turn conversations. They compare two versions of the routing logic with the same V3 archive. The separate 20 three-turn conversations were scored once after the changes.</p>
+<details><summary>Timing and regression checks</summary><p>Two clients, 16 warm-up requests and 240 measured requests per version. Both batches completed without errors. Median latency rose from 78 to 82 ms and p95 rose from 128 to 150 ms. Earlier concurrent testing had two timeouts. The familiar audit recovered from 91/100 to 96/100. Another historical set stayed at 77/100.</p></details>
+<p>Scores compare localized preview answers or expected system outcomes against synthetic targets. A complete conversation requires every turn to pass. These are small, single-machine engineering checks. They do not establish clinical quality, production reliability or general language accuracy.</p>
+</section>
+<section class="wrap band" id="review">
+<div class="eyebrow">03 &nbsp; / &nbsp; Administration</div><h2>Who decides what gets shared?</h2>
+<p>Simulated workflow · No record is edited or approved here.</p>
+<div id="roles" role="group" aria-label="Explore staff features"></div>
+<p id="policy" aria-live="polite"></p>
+</section>
+</main>
+<footer><div class="wrap"><span>WellBot · The official title comes from the Infosys Springboard internship team. V2.0 describes subsequent personal engineering work on Team A’s original project. No Infosys endorsement of V2.0 is implied.</span> <a href="NOTICES.txt">Licenses</a><a href="#top">Back to top ↑</a></div></footer>
+</body></html>
